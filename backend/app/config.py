@@ -19,13 +19,8 @@ class Settings(BaseSettings):
     # guest vs authed: which indices a guest may view in full
     guest_indices: str = "KLCI"
 
-    # --- auth (gates GEX / Market Index / R-Appetite) ---
-    # Google OAuth Web Client ID; incoming Google ID tokens must carry this as
-    # their audience. Must match the frontend <meta name="google-client-id">.
-    google_client_id: str = (
-        "1005786557822-q5i4b4eqbkslkolnro3stbesa4kjg368.apps.googleusercontent.com"
-    )
-    # HS256 signing secret for the session JWTs we mint after verifying Google.
+    # --- auth (currently switched off: every data endpoint is open) ---
+    # HS256 signing secret for the session JWTs minted at sign-in.
     # OVERRIDE IN PRODUCTION via BURSA_JWT_SECRET — the dev default is public.
     jwt_secret: str = "dev-insecure-change-me-via-BURSA_JWT_SECRET"
     jwt_ttl_hours: int = 24 * 7   # session lifetime
@@ -34,8 +29,8 @@ class Settings(BaseSettings):
     # (GET /api/admin/logins). Set BURSA_ADMIN_EMAILS in prod. Defaults to the
     # owner's Gmail so the endpoint works out of the box for you.
     admin_emails: str = "hanyinyap93@gmail.com"
-    # Master switch for email+password sign-in/sign-up. Off = Google-only (no
-    # email sending needed at all). Turn on (BURSA_EMAIL_AUTH_ENABLED=true) once
+    # Master switch for email+password sign-in/sign-up (off = no sign-in and no
+    # email sending at all). Turn on (BURSA_EMAIL_AUTH_ENABLED=true) once
     # a real sending domain is verified so confirmation emails deliver reliably.
     email_auth_enabled: bool = False
 
@@ -55,7 +50,6 @@ class Settings(BaseSettings):
     # Comma-separated allowlist of email domains permitted for email+password
     # sign-up. Empty = allow any. Default limits to Gmail while sending from a
     # personal Gmail (reliable Gmail→Gmail delivery) before a domain is verified.
-    # Google sign-in is unaffected (any Google account works).
     signup_email_domains: str = "gmail.com,googlemail.com"
 
     class Config:

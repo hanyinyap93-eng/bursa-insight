@@ -49,12 +49,6 @@ class BacktestScreenRequest(BaseModel):
     cost_bps: float = 0.0
 
 
-class GoogleAuthRequest(BaseModel):
-    """The Google ID token (JWT) returned by Google Identity Services on the
-    client, to be verified server-side before a session token is issued."""
-    credential: str
-
-
 class EmailSignupRequest(BaseModel):
     email: str
     password: str

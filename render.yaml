@@ -49,7 +49,3 @@ services:
       # (changing it just logs existing users out).
       - key: BURSA_JWT_SECRET
         generateValue: true
-      # OPTIONAL: to point this deployment at a DIFFERENT Google "Sign in with
-      # Google" client, add an env var named BURSA_GOOGLE_CLIENT_ID in the Render
-      # dashboard (Environment tab). If you don't, the app uses its built-in
-      # default client ID — no action needed.

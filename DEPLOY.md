@@ -102,49 +102,18 @@ git push
 
 ---
 
-## Sign-in & the gated pages (GEX / Market Index / R-Appetite)
+## Sign-in
 
-Those three pages are protected **server-side**: you sign in with Google, the
-backend verifies the Google token against Google's public keys and issues its own
-signed session token, and the gated API routes reject any request without a valid
-one. Tampering with the browser can't unlock the real data.
+Sign-in is currently **switched off**: every page and API route is open, and
+`GET /api/config` reports `{"auth_required": false}`. Google sign-in (the Google
+Cloud OAuth client) has been removed completely.
 
-Two settings make this work: a **signing secret** and the **Google client ID**.
+The email+password account code is still in the backend for later. If you turn
+it back on, set a private signing secret first:
 
-### Go-live checklist (do this before/at deployment)
-
-- [ ] **1. Signing secret (`BURSA_JWT_SECRET`)** — the private key that signs
-      login tokens. If left unset the app uses a PUBLIC dev default and anyone can
-      forge a login.
-    - **Local:** already set in `backend/.env` (git-ignored — stays on your PC).
-      Regenerate anytime with
-      `& ".\.venv\Scripts\python.exe" -c "import secrets; print(secrets.token_urlsafe(48))"`
-      and paste it after `BURSA_JWT_SECRET=` in `backend/.env`.
-    - **Render:** **nothing to do** — `render.yaml` has `generateValue: true`, so
-      Render creates a strong secret automatically and keeps it private.
-      (Changing it later just logs existing users out — harmless.)
-
-- [ ] **2. Register your website address with Google** — tell Google which sites
-      may show your sign-in button (only you can do this; it's in your Google account).
-    1. Open **https://console.cloud.google.com/apis/credentials** and sign in with
-       the account that owns the OAuth client.
-    2. Select the right **project** (top dropdown), then under **OAuth 2.0 Client
-       IDs** click the client whose ID starts with `1005786557822-…`.
-    3. Under **Authorized JavaScript origins**, make sure these exist (add with
-       **+ ADD URI** if missing), then **SAVE**:
-       - `http://localhost:8000` and `http://127.0.0.1:8000` (local testing — already added)
-       - `https://<your-app>.onrender.com` (**add this when you deploy** — your real Render URL, **no trailing slash**)
-    4. Google can take a few minutes to apply changes. Match `http`/`https`, port,
-       and no trailing slash exactly, or you'll get an `origin_mismatch` error.
-
-- [ ] **3. (Optional) Point a deployment at a different Google client** — the app
-      uses a built-in default client ID, served to the page via `GET /api/config`.
-      To override it without editing code, add an env var **`BURSA_GOOGLE_CLIENT_ID`**
-      in the Render dashboard (Environment tab). Skip this if the default is fine.
-
-> Two sign-in methods are available: **Google**, and **email + password** (with an
-> email-confirmation step, below). If no Google client ID is configured, the modal
-> just hides the Google button — email/password still works.
+- **`BURSA_JWT_SECRET`** signs login tokens. If unset, the app uses a PUBLIC dev
+  default and anyone could forge a login. On Render, `render.yaml` sets
+  `generateValue: true`, so Render creates a strong secret automatically.
 
 ## Email confirmation for email+password sign-up (Gmail)
 

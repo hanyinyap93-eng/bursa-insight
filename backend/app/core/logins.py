@@ -1,4 +1,4 @@
-"""Login-event log: one row per successful sign-in (Google or email+password).
+"""Login-event log: one row per successful sign-in (email+password).
 
 Records who logged in, when, and how, so the site owner can see account
 activity. Shares the same database engine as accounts (Postgres in prod, SQLite
@@ -23,7 +23,7 @@ class Login(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String, index=True)   # normalised lower-case
     name: Mapped[str] = mapped_column(String, default="")
-    method: Mapped[str] = mapped_column(String)              # "google" | "email"
+    method: Mapped[str] = mapped_column(String)              # "email" (older rows may say "google")
     at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc), index=True)
 
